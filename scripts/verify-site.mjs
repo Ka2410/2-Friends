@@ -36,6 +36,7 @@ const failures = [];
 
 async function checkReference(ownerFile, rawValue) {
   let value = rawValue.trim();
+  if (!value || value.includes("${")) return; // Runtime template literals are not static paths.
   try { value = decodeURIComponent(value); } catch {}
   if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return;
   const clean = value.split(/[?#]/, 1)[0];
