@@ -35,13 +35,12 @@ let checkedReferences = 0;
 const failures = [];
 
 async function checkReference(ownerFile, rawValue) {
-  const value = rawValue.trim();
+  let value = rawValue.trim();
+  try { value = decodeURIComponent(value); } catch {}
   if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return;
   const clean = value.split(/[?#]/, 1)[0];
   if (!clean) return;
-  let decoded = clean;
-  try { decoded = decodeURIComponent(clean); } catch {}
-  const target = path.resolve(path.dirname(ownerFile), decoded);
+  const target = path.resolve(path.dirname(ownerFile), clean);
   if (!target.startsWith(root + path.sep) && target !== root) return;
   let resolved = target;
   if (value.endsWith("/")) resolved = path.join(target, "index.html");
